@@ -13,38 +13,58 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <div *ngIf="product; else notFound" class="ion-text-center">
-    <img [src]="product.image ? product.image : 'https://ionicframework.com/docs/img/demos/thumbnail.svg'" alt="product image" style="max-width: 200px; margin-bottom: 20px;">
-    <h2>{{ product.name }}</h2>
-    <p>Kategori: {{ product.category }}</p>
-    
-    <ion-card>
-      <ion-card-content>
-        <ion-list>
-          <ion-item>
-            <ion-label>Sisa Stok</ion-label>
-            <ion-note slot="end" color="primary">{{ product.stock }}</ion-note>
-          </ion-item>
-          <ion-item>
-            <ion-label>Harga Beli</ion-label>
-            <ion-note slot="end">Rp{{ product.buyPrice }}</ion-note>
-          </ion-item>
-          <ion-item>
-            <ion-label>Harga Jual</ion-label>
-            <ion-note slot="end" color="success">Rp{{ product.sellPrice }}</ion-note>
-          </ion-item>
-          <ion-item>
-            <ion-label>Potensi Untung per Item</ion-label>
-            <ion-note slot="end" color="secondary">Rp{{ product.sellPrice - product.buyPrice }}</ion-note>
-          </ion-item>
-        </ion-list>
-        <ion-button expand="block" color="warning" (click)="goToEdit()" class="ion-margin-top">
-        Edit Produk
-      </ion-button>
-      </ion-card-content>
-    </ion-card>
+  <div *ngIf="isLoading" class="ion-padding ion-text-center">
+    <p>Memuat detail produk...</p>
   </div>
-  <ng-template #notFound>
-    <p class="ion-text-center">Produk tidak ditemukan.</p>
-  </ng-template>
+
+  <ion-card *ngIf="errorMessage && !isLoading" color="danger">
+    <ion-card-content>
+      <p>{{ errorMessage }}</p>
+      <ion-button size="small" color="light" (click)="loadData()">Coba Lagi</ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <div *ngIf="!isLoading && !errorMessage">
+    <div *ngIf="product; else notFound" class="ion-text-center">
+      <img [src]="product.image ? product.image : 'https://ionicframework.com/docs/img/demos/thumbnail.svg'" alt="product image" style="max-width: 200px; margin-bottom: 20px;">
+      <h2>{{ product.name }}</h2>
+      <p>Kategori: {{ product.category }}</p>
+      
+      <ion-card>
+        <ion-card-content>
+          <ion-list>
+            <ion-item>
+              <ion-label>Sisa Stok</ion-label>
+              <ion-note slot="end" color="primary">{{ product.stock }}</ion-note>
+            </ion-item>
+            <ion-item>
+              <ion-label>Harga Beli</ion-label>
+              <ion-note slot="end">Rp{{ product.buyPrice }}</ion-note>
+            </ion-item>
+            <ion-item>
+              <ion-label>Harga Jual</ion-label>
+              <ion-note slot="end" color="success">Rp{{ product.sellPrice }}</ion-note>
+            </ion-item>
+            <ion-item>
+              <ion-label>Potensi Untung per Item</ion-label>
+              <ion-note slot="end" color="secondary">Rp{{ product.sellPrice - product.buyPrice }}</ion-note>
+            </ion-item>
+          </ion-list>
+          <ion-button expand="block" color="warning" (click)="goToEdit()" class="ion-margin-top">
+            Edit Produk
+          </ion-button>
+          <ion-button expand="block" color="danger" (click)="deleteProduct()" class="ion-margin-top" [disabled]="isLoading">
+            Hapus Produk
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    </div>
+    <ng-template #notFound>
+      <p class="ion-text-center">Produk tidak ditemukan.</p>
+    </ng-template>
+  </div>
+
+  <ion-alert [isOpen]="isAlertOpen" [header]="alertHeader" [message]="alertMessage" [buttons]="['OK']"
+    (didDismiss)="onAlertDismiss()">
+  </ion-alert>
 </ion-content>

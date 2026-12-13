@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {ProductService } from '../services/product.service';
+import { ProductService } from '../services/product.service';
+import { Product } from '../models/simobile.model';
 
 @Component({
   selector: 'app-produk-detail',
@@ -9,30 +10,101 @@ import {ProductService } from '../services/product.service';
   standalone: false,
 })
 export class ProdukDetailPage implements OnInit {
-  product: any;
+  product: Product | undefined;
+  isLoading: boolean = false;
+  errorMessage: string = '';
+  isAlertOpen: boolean = false;
+  alertHeader: string = 'Informasi';
+  alertMessage: string = '';
+  shouldNavigateBack: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
     private productService: ProductService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.product = this.productService.getProductById(id);
-    }
+    this.loadData();
   }
+
   ionViewWillEnter() {
     this.loadData();
   }
+
   loadData() {
     const id = this.route.snapshot.paramMap.get('id');
-    if (id !== null) {
-      this.product = this.productService.getProductById(id);
+    if (id === null) {
+      return;
+    }
+
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+
+    this.productService.getProductById(id).subscribe({
+      next: (data: Product) => {
+        this.product = data;
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.errorMessage = 'Gagal memuat detail produk dari server.';
+        this.alertHeader = 'Error';
+        this.alertMessage = this.errorMessage;
+        this.shouldNavigateBack = false;
+        this.isAlertOpen = true;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  goToEdit() {
+    if (this.product) {
+      this.router.navigate(['/produk-form', this.product.id]);
     }
   }
-   goToEdit() {
-    this.router.navigate(['/produk-form', this.product.id]);
+
+  deleteProduct() {
+    if (!this.product) {
+      return;
+    }
+
+    this.isLoading = true;
+    this.cdr.markForCheck();
+
+    this.productService.removeProduct(this.product.id).subscribe({
+      next: (response: any) => {
+        this.isLoading = false;
+        if (response.result === 'success') {
+          this.alertHeader = 'Sukses';
+          this.alertMessage = 'Produk berhasil dihapus';
+          this.shouldNavigateBack = true;
+        } else {
+          this.alertHeader = 'Gagal';
+          this.alertMessage = response.message ? response.message : 'Gagal menghapus produk';
+          this.shouldNavigateBack = false;
+        }
+        this.isAlertOpen = true;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.alertHeader = 'Error';
+        this.alertMessage = 'Gagal terhubung ke server saat menghapus produk.';
+        this.shouldNavigateBack = false;
+        this.isAlertOpen = true;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  onAlertDismiss() {
+    this.isAlertOpen = false;
+    if (this.shouldNavigateBack) {
+      this.router.navigate(['/produk']);
+    }
   }
 }

@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { CartService } from '../services/cart.service';
 import { Router } from '@angular/router';
 import { AnimationController } from '@ionic/angular';
+import { Product } from '../models/simobile.model';
 
 @Component({
   selector: 'app-produk',
@@ -13,13 +14,17 @@ import { AnimationController } from '@ionic/angular';
 export class ProdukPage implements OnInit {
   searchQuery: string = '';
   isAlertOpen = false;
+  alertHeader = 'Informasi';
   alertMessage = '';
+  isLoading: boolean = false;
+  errorMessage: string = '';
 
   constructor(
     private productService: ProductService,
     private cartService: CartService,
     private router: Router,
-    private animationCtrl: AnimationController
+    private animationCtrl: AnimationController,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -52,21 +57,39 @@ export class ProdukPage implements OnInit {
     animation.play();
   }
 
-  localProducts: any[] = [];
+  localProducts: Product[] = [];
 
   ionViewWillEnter() {
     this.loadData();
   }
 
   loadData() {
-    this.localProducts = this.productService.getProducts();
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+
+    this.productService.getProducts().subscribe({
+      next: (data: Product[]) => {
+        this.localProducts = data;
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.errorMessage = 'Gagal memuat daftar produk dari server.';
+        this.alertHeader = 'Error';
+        this.alertMessage = this.errorMessage;
+        this.isAlertOpen = true;
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   get filteredProducts() {
     if (this.searchQuery === '') {
       return this.localProducts;
     }
-    let result = [];
+    let result: Product[] = [];
     for (let i = 0; i < this.localProducts.length; i++) {
       let p = this.localProducts[i];
       if (p.name.toLowerCase().indexOf(this.searchQuery.toLowerCase()) > -1) {
@@ -76,15 +99,16 @@ export class ProdukPage implements OnInit {
     return result;
   }
 
-  trackById(index: number, product: any) {
+  trackById(index: number, product: Product) {
     return product.id;
   }
 
-  addToCart(product: any, event: Event) {
+  addToCart(product: Product, event: Event) {
     event.stopPropagation();
     if (product.stock > 0) {
       this.cartService.addToCart(product, 1);
 
+      this.alertHeader = 'Informasi';
       this.alertMessage = product.name + ' ditambahkan ke keranjang';
       this.isAlertOpen = true;
     }

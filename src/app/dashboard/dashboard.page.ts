@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { TransactionService } from '../services/transaction.service';
 import { AnimationController } from '@ionic/angular';
+import { Product } from '../models/simobile.model';
 
 @Component({
   selector: 'app-dashboard',
@@ -17,7 +18,8 @@ export class DashboardPage implements OnInit {
   constructor(
     private productService: ProductService,
     private transactionService: TransactionService,
-    private animationCtrl: AnimationController
+    private animationCtrl: AnimationController,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -54,8 +56,6 @@ export class DashboardPage implements OnInit {
   }
 
   loadData() {
-    this.totalProducts = this.productService.getProducts().length;
-
     const today = new Date();
     let countToday = 0;
     let transactions = this.transactionService.getTransactions();
@@ -71,7 +71,7 @@ export class DashboardPage implements OnInit {
     this.totalTransactionsToday = countToday;
 
     let maxQty = 0;
-    let bestId = null;
+    let bestId: string | null = null;
     let productIds: string[] = [];
     let productQtys: number[] = [];
 
@@ -103,11 +103,26 @@ export class DashboardPage implements OnInit {
       }
     }
 
-    if (bestId !== null) {
-      const bestProduct = this.productService.getProductById(bestId);
-      this.bestSellerName = bestProduct ? bestProduct.name : '-';
-    } else {
-      this.bestSellerName = 'Belum ada data';
-    }
+    this.productService.getProducts().subscribe({
+      next: (products: Product[]) => {
+        this.totalProducts = products.length;
+        if (bestId !== null) {
+          let bestName = '-';
+          for (let i = 0; i < products.length; i++) {
+            if (products[i].id === bestId) {
+              bestName = products[i].name;
+              break;
+            }
+          }
+          this.bestSellerName = bestName;
+        } else {
+          this.bestSellerName = 'Belum ada data';
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.cdr.markForCheck();
+      }
+    });
   }
 }
