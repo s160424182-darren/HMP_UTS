@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ProductService } from '../services/product.service';
 import { Product } from '../models/simobile.model';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Component({
   selector: 'app-produk-form',
@@ -10,7 +11,7 @@ import { Product } from '../models/simobile.model';
   standalone: false,
 })
 export class ProdukFormPage implements OnInit {
-  
+
   new_name: string = '';
   new_category: string = '';
   new_stock: number = 0;
@@ -37,7 +38,7 @@ export class ProdukFormPage implements OnInit {
 
   ngOnInit() {
     this.editId = this.route.snapshot.paramMap.get('id');
-    
+
     if (this.editId !== null) {
       this.isLoading = true;
       this.cdr.markForCheck();
@@ -91,7 +92,7 @@ export class ProdukFormPage implements OnInit {
     }
     return !hasErrors;
   }
-  
+
   deleteProduct() {
     if (this.editId !== null) {
       this.isLoading = true;
@@ -129,83 +130,135 @@ export class ProdukFormPage implements OnInit {
       return;
     }
 
-    this.isLoading = true;
-    this.cdr.markForCheck();
+    this.uploadImageIfNeeded(() => {
+      this.isLoading = true;
+      this.cdr.markForCheck();
 
-    if (this.editId !== null) {
-      const updatedProduct: Product = {
-        id: this.editId,
-        name: this.new_name,
-        category: this.new_category,
-        stock: Number(this.new_stock),
-        buyPrice: Number(this.new_buyPrice),
-        sellPrice: Number(this.new_sellPrice),
-        image: this.new_image
-      };
-      this.productService.updateProduct(updatedProduct).subscribe({
-        next: (response: any) => {
-          this.isLoading = false;
-          if (response.result === 'success') {
-            this.alertHeader = 'Sukses';
-            this.alertMessage = 'Produk berhasil diedit';
-            this.shouldNavigateBack = true;
-          } else {
-            this.alertHeader = 'Gagal';
-            this.alertMessage = response.message ? response.message : 'Gagal update produk';
+      if (this.editId !== null) {
+        const updatedProduct: Product = {
+          id: this.editId,
+          name: this.new_name,
+          category: this.new_category,
+          stock: Number(this.new_stock),
+          buyPrice: Number(this.new_buyPrice),
+          sellPrice: Number(this.new_sellPrice),
+          image: this.new_image
+        };
+        this.productService.updateProduct(updatedProduct).subscribe({
+          next: (response: any) => {
+            this.isLoading = false;
+            if (response.result === 'success') {
+              this.alertHeader = 'Sukses';
+              this.alertMessage = 'Produk berhasil diedit';
+              this.shouldNavigateBack = true;
+            } else {
+              this.alertHeader = 'Gagal';
+              this.alertMessage = response.message ? response.message : 'Gagal update produk';
+              this.shouldNavigateBack = false;
+            }
+            this.showAlert = true;
+            this.cdr.markForCheck();
+          },
+          error: () => {
+            this.isLoading = false;
+            this.alertHeader = 'Error';
+            this.alertMessage = 'Gagal terhubung ke server saat update produk.';
             this.shouldNavigateBack = false;
+            this.showAlert = true;
+            this.cdr.markForCheck();
           }
-          this.showAlert = true;
-          this.cdr.markForCheck();
+        });
+      } else {
+        const newProduct = {
+          name: this.new_name,
+          category: this.new_category,
+          stock: Number(this.new_stock),
+          buyPrice: Number(this.new_buyPrice),
+          sellPrice: Number(this.new_sellPrice),
+          image: this.new_image
+        };
+        this.productService.addProduct(newProduct).subscribe({
+          next: (response: any) => {
+            this.isLoading = false;
+            if (response.result === 'success') {
+              this.alertHeader = 'Sukses';
+              this.alertMessage = 'Produk berhasil ditambahkan';
+              this.shouldNavigateBack = true;
+            } else {
+              this.alertHeader = 'Gagal';
+              this.alertMessage = response.message ? response.message : 'Gagal menambah produk';
+              this.shouldNavigateBack = false;
+            }
+            this.showAlert = true;
+            this.cdr.markForCheck();
+          },
+          error: () => {
+            this.isLoading = false;
+            this.alertHeader = 'Error';
+            this.alertMessage = 'Gagal terhubung ke server saat menambah produk.';
+            this.shouldNavigateBack = false;
+            this.showAlert = true;
+            this.cdr.markForCheck();
+          }
+        });
+      }
+    });
+  }
+
+
+  onAlertDismiss() {
+    this.showAlert = false;
+    if (this.shouldNavigateBack) {
+      this.router.navigate(['/produk']);
+    }
+  }
+
+  async takePhoto() {
+    try {
+      const image = await Camera.getPhoto({
+        quality: 80,
+        allowEditing: false,
+        resultType: CameraResultType.Base64,
+        source: CameraSource.Camera
+      });
+
+      if (image.base64String) {
+        this.new_image = 'data:image/' + image.format + ';base64,' + image.base64String;
+        this.cdr.markForCheck();
+      }
+    } catch (error) {
+      this.alertHeader = 'Error';
+      this.alertMessage = 'Izin kamera ditolak atau kamera tidak tersedia.';
+      this.shouldNavigateBack = false;
+      this.showAlert = true;
+      this.cdr.markForCheck();
+    }
+  }
+
+  private uploadImageIfNeeded(callback: () => void) {
+    if (this.new_image && this.new_image.indexOf('data:image/') === 0) {
+      const base64Only = this.new_image.split(',')[1];
+      const fileName = 'produk_' + new Date().getTime();
+      this.productService.uploadImage(fileName, base64Only).subscribe({
+        next: (res: any) => {
+          if (res && res.url) {
+            this.new_image = res.url;
+          } else if (res && res.result === 'success' && res.filename) {
+            this.new_image = 'https://ubaya.cloud/hybrid/160424182/images/' + res.filename;
+          }
+          callback();
         },
         error: () => {
           this.isLoading = false;
           this.alertHeader = 'Error';
-          this.alertMessage = 'Gagal terhubung ke server saat update produk.';
+          this.alertMessage = 'Gagal upload foto ke server.';
           this.shouldNavigateBack = false;
           this.showAlert = true;
           this.cdr.markForCheck();
         }
       });
     } else {
-      const newProduct = {
-        name: this.new_name,
-        category: this.new_category,
-        stock: Number(this.new_stock),
-        buyPrice: Number(this.new_buyPrice),
-        sellPrice: Number(this.new_sellPrice),
-        image: this.new_image
-      };
-      this.productService.addProduct(newProduct).subscribe({
-        next: (response: any) => {
-          this.isLoading = false;
-          if (response.result === 'success') {
-            this.alertHeader = 'Sukses';
-            this.alertMessage = 'Produk berhasil ditambahkan';
-            this.shouldNavigateBack = true;
-          } else {
-            this.alertHeader = 'Gagal';
-            this.alertMessage = response.message ? response.message : 'Gagal menambah produk';
-            this.shouldNavigateBack = false;
-          }
-          this.showAlert = true;
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.isLoading = false;
-          this.alertHeader = 'Error';
-          this.alertMessage = 'Gagal terhubung ke server saat menambah produk.';
-          this.shouldNavigateBack = false;
-          this.showAlert = true;
-          this.cdr.markForCheck();
-        }
-      });
-    }
-  }
-
-  onAlertDismiss() {
-    this.showAlert = false;
-    if (this.shouldNavigateBack) {
-      this.router.navigate(['/produk']);
+      callback();
     }
   }
 }

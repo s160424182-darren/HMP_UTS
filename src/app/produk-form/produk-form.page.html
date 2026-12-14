@@ -69,16 +69,23 @@
       <p>Preview:</p>
       <img [src]="new_image" alt="preview" style="max-width: 200px;">
     </div>
-    
+
   </ion-list>
 
   <ion-button expand="block" color="warning" class="ion-margin-top" (click)="saveProduct()" [disabled]="isLoading">
     {{ isLoading ? 'MENYIMPAN...' : 'SIMPAN PRODUK' }}
   </ion-button>
-  
-  <ion-button *ngIf="editId" expand="block" color="danger" class="ion-margin-top" (click)="deleteProduct()" [disabled]="isLoading">
+
+  <ion-button *ngIf="editId" expand="block" color="danger" class="ion-margin-top" (click)="deleteProduct()"
+    [disabled]="isLoading">
     HAPUS PRODUK
   </ion-button>
+
+  <ion-button expand="block" color="secondary" class="ion-margin-top" (click)="takePhoto()" [disabled]="isLoading">
+    <ion-icon name="camera-outline" slot="start"></ion-icon>
+    Ambil Foto dari Kamera
+  </ion-button>
+
   <ion-alert [isOpen]="showAlert" [header]="alertHeader" [message]="alertMessage" [buttons]="alertButtons"
     (didDismiss)="onAlertDismiss()">
   </ion-alert>

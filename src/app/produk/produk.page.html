@@ -1,11 +1,11 @@
 <ion-header>
   <ion-toolbar color="primary">
-    
+
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
     <ion-title>Produk</ion-title>
-    
+
     <ion-buttons slot="end">
       <ion-button (click)="goToCart()">
         <ion-icon name="cart"></ion-icon>
@@ -20,13 +20,26 @@
   <ion-toolbar color="primary">
     <ion-searchbar [(ngModel)]="searchQuery" placeholder="Cari produk..."></ion-searchbar>
   </ion-toolbar>
-  
+
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <div *ngIf="isLoading" class="ion-padding ion-text-center">
     <p>Memuat daftar produk...</p>
   </div>
+
+  <ion-card *ngIf="isOffline && !isLoading" color="warning">
+    <ion-card-content class="ion-text-center">
+      <p>Mode Offline — menampilkan data terakhir yang tersimpan.</p>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="isFromCache && !isLoading && !isOffline" color="medium">
+    <ion-card-content class="ion-text-center">
+      <p>Menampilkan data cache. Klik sinkronkan untuk memperbarui.</p>
+      <ion-button size="small" color="primary" (click)="loadData()">Sinkronkan</ion-button>
+    </ion-card-content>
+  </ion-card>
 
   <ion-card *ngIf="errorMessage && !isLoading" color="danger">
     <ion-card-content>
