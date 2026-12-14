@@ -4,9 +4,31 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class CartService {
+  private storageKey = 'simobile_cart';
   private cartItems: any[] = [];
 
-  constructor() { }
+  constructor() {
+    this.loadCart();
+  }
+
+  // Baca keranjang dari localStorage saat aplikasi dibuka
+  private loadCart() {
+    const saved = localStorage.getItem(this.storageKey);
+    if (saved) {
+      try {
+        this.cartItems = JSON.parse(saved);
+      } catch (e) {
+        this.cartItems = [];
+      }
+    } else {
+      this.cartItems = [];
+    }
+  }
+
+  // Simpan keranjang ke localStorage setiap kali isinya berubah
+  private saveCart() {
+    localStorage.setItem(this.storageKey, JSON.stringify(this.cartItems));
+  }
 
   getCart() {
     return this.cartItems;
@@ -20,9 +42,28 @@ export class CartService {
         found = true;
       }
     }
-    
+
     if (!found) {
       this.cartItems.push({ product: product, quantity: quantity });
+    }
+    this.saveCart();
+  }
+
+  increaseQuantity(index: number): boolean {
+    if (this.cartItems[index].quantity < this.cartItems[index].product.stock) {
+      this.cartItems[index].quantity += 1;
+      this.saveCart();
+      return true;
+    }
+    return false;
+  }
+
+  decreaseQuantity(index: number) {
+    if (this.cartItems[index].quantity > 1) {
+      this.cartItems[index].quantity -= 1;
+      this.saveCart();
+    } else {
+      this.removeItem(index);
     }
   }
 
@@ -42,9 +83,11 @@ export class CartService {
       }
     }
     this.cartItems = newArray;
+    this.saveCart();
   }
 
   clearCart() {
     this.cartItems = [];
+    localStorage.removeItem(this.storageKey);
   }
 }

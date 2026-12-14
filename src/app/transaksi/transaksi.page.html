@@ -13,31 +13,65 @@
 </ion-header>
 
 <ion-content>
-  <div *ngIf="transactions.length === 0" class="ion-padding ion-text-center">
+  <!-- Loading Indicator -->
+  <div *ngIf="isLoading" class="ion-padding ion-text-center">
+    <p>Memuat data transaksi dari server...</p>
+  </div>
+
+  <!-- Pesan Error Inline -->
+  <ion-card *ngIf="errorMessage && !isLoading" color="danger">
+    <ion-card-content>
+      <p>{{ errorMessage }}</p>
+      <ion-button size="small" color="light" (click)="loadData()">Coba Lagi</ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <div *ngIf="!isLoading && !errorMessage && transactions.length === 0" class="ion-padding ion-text-center">
     <p>Belum ada transaksi.</p>
   </div>
 
-  <ion-list>
+  <ion-list *ngIf="!isLoading && transactions.length > 0">
     <ion-accordion-group>
       <ion-accordion *ngFor="let tx of transactions" [value]="tx.id">
         <ion-item slot="header" color="light">
           <ion-label>
-            <h2>Trans ID: {{ tx.id }}</h2>
+            <h2>Trans ID: {{ tx.id }} - {{ tx.customer.name }}</h2>
             <p>{{ tx.date | date:'short' }}</p>
           </ion-label>
           <ion-note slot="end" color="success">Rp{{ tx.total }}</ion-note>
         </ion-item>
         <div class="ion-padding" slot="content">
+          <!-- Nested Object: Data Pelanggan -->
+          <ion-card>
+            <ion-card-header>
+              <ion-card-subtitle>Data Pelanggan</ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+              <p><strong>Nama:</strong> {{ tx.customer.name }}</p>
+              <p><strong>No. HP:</strong> {{ tx.customer.phone }}</p>
+              <p><strong>Alamat:</strong> {{ tx.customer.address }}</p>
+            </ion-card-content>
+          </ion-card>
+
+          <!-- Nested Array: Item Produk -->
           <ion-list>
+            <ion-list-header>
+              <ion-label>Rincian Produk</ion-label>
+            </ion-list-header>
             <ion-item *ngFor="let item of tx.items" lines="none">
               <ion-label>
-                {{ item.product.name }}
+                <h3>{{ item.product_name }}</h3>
+                <p>{{ item.quantity }} x Rp{{ item.sellPrice }}</p>
               </ion-label>
-              <ion-note slot="end">{{ item.quantity }} x Rp{{ item.product.sellPrice }}</ion-note>
+              <ion-note slot="end">Rp{{ item.quantity * item.sellPrice }}</ion-note>
             </ion-item>
           </ion-list>
         </div>
       </ion-accordion>
     </ion-accordion-group>
   </ion-list>
+
+  <ion-alert [isOpen]="isAlertOpen" header="Error" [message]="errorMessage"
+    [buttons]="['OK']" (didDismiss)="setOpen(false)">
+  </ion-alert>
 </ion-content>

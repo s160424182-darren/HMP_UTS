@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { TransactionService } from '../services/transaction.service';
 import { AnimationController } from '@ionic/angular';
-import { Product } from '../models/simobile.model';
+import { Product, Transaction } from '../models/simobile.model';
 
 @Component({
   selector: 'app-dashboard',
@@ -14,6 +14,11 @@ export class DashboardPage implements OnInit {
   totalProducts: number = 0;
   totalTransactionsToday: number = 0;
   bestSellerName: string = 'Belum ada data';
+  leastSoldName: string = 'Belum ada data';
+
+  isLoading: boolean = false;
+  errorMessage: string = '';
+  isAlertOpen: boolean = false;
 
   constructor(
     private productService: ProductService,
@@ -29,6 +34,7 @@ export class DashboardPage implements OnInit {
   ionViewWillEnter() {
     this.loadData();
   }
+
   ionViewDidEnter() {
     this.animateCards();
   }
@@ -56,46 +62,77 @@ export class DashboardPage implements OnInit {
   }
 
   loadData() {
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+
+    this.productService.getProducts().subscribe({
+      next: (products: Product[]) => {
+        this.totalProducts = products.length;
+
+        this.transactionService.getTransactions().subscribe({
+          next: (transactions: Transaction[]) => {
+            this.calculateTransactionStats(products, transactions);
+            this.isLoading = false;
+            this.cdr.markForCheck();
+          },
+          error: (err) => {
+            this.isLoading = false;
+            this.errorMessage = 'Gagal mengambil data transaksi dari server.';
+            this.isAlertOpen = true;
+            this.cdr.markForCheck();
+          }
+        });
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage = 'Gagal mengambil data produk dari server.';
+        this.isAlertOpen = true;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private calculateTransactionStats(allProducts: Product[], transactions: Transaction[]) {
+    // 1. Hitung transaksi hari ini (tx.date dari PHP berupa string)
     const today = new Date();
     let countToday = 0;
-    let transactions = this.transactionService.getTransactions();
-
     for (let i = 0; i < transactions.length; i++) {
-      let tx = transactions[i];
-      if (tx.date.getDate() === today.getDate() &&
-        tx.date.getMonth() === today.getMonth() &&
-        tx.date.getFullYear() === today.getFullYear()) {
+      const txDate = new Date(transactions[i].date);
+      if (txDate.getDate() === today.getDate() &&
+        txDate.getMonth() === today.getMonth() &&
+        txDate.getFullYear() === today.getFullYear()) {
         countToday++;
       }
     }
     this.totalTransactionsToday = countToday;
 
+    // 2. Jumlahkan quantity per produk dari Nested JSON items
     let maxQty = 0;
     let bestId: string | null = null;
     let productIds: string[] = [];
     let productQtys: number[] = [];
 
     for (let i = 0; i < transactions.length; i++) {
-      let tx = transactions[i];
+      const tx = transactions[i];
       for (let j = 0; j < tx.items.length; j++) {
-        let item = tx.items[j];
-
+        const item = tx.items[j];
         let foundIndex = -1;
         for (let k = 0; k < productIds.length; k++) {
-          if (productIds[k] === item.product.id) {
+          if (productIds[k] === item.product_id) {
             foundIndex = k;
           }
         }
-
         if (foundIndex > -1) {
-          productQtys[foundIndex] += item.quantity;
+          productQtys[foundIndex] += Number(item.quantity);
         } else {
-          productIds.push(item.product.id);
-          productQtys.push(item.quantity);
+          productIds.push(item.product_id);
+          productQtys.push(Number(item.quantity));
         }
       }
     }
 
+    // 3. Produk terlaris
     for (let i = 0; i < productIds.length; i++) {
       if (productQtys[i] > maxQty) {
         maxQty = productQtys[i];
@@ -103,26 +140,58 @@ export class DashboardPage implements OnInit {
       }
     }
 
-    this.productService.getProducts().subscribe({
-      next: (products: Product[]) => {
-        this.totalProducts = products.length;
-        if (bestId !== null) {
-          let bestName = '-';
-          for (let i = 0; i < products.length; i++) {
-            if (products[i].id === bestId) {
-              bestName = products[i].name;
-              break;
-            }
-          }
-          this.bestSellerName = bestName;
-        } else {
-          this.bestSellerName = 'Belum ada data';
+    if (bestId !== null) {
+      let bestName = '-';
+      for (let i = 0; i < allProducts.length; i++) {
+        if (allProducts[i].id === bestId) {
+          bestName = allProducts[i].name;
+          break;
         }
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.cdr.markForCheck();
       }
-    });
+      this.bestSellerName = bestName;
+    } else {
+      this.bestSellerName = 'Belum ada data';
+    }
+
+    // 4. Produk kurang laris (qty terjual paling sedikit, termasuk yang 0)
+    let minQty = Infinity;
+    let leastId: string | null = null;
+    if (allProducts.length > 0) {
+      for (let i = 0; i < allProducts.length; i++) {
+        const pId = allProducts[i].id;
+        let qty = 0;
+        let foundIndex = -1;
+        for (let j = 0; j < productIds.length; j++) {
+          if (productIds[j] === pId) {
+            foundIndex = j;
+            break;
+          }
+        }
+        if (foundIndex > -1) {
+          qty = productQtys[foundIndex];
+        }
+        if (qty < minQty) {
+          minQty = qty;
+          leastId = pId;
+        }
+      }
+    }
+
+    if (leastId !== null) {
+      let leastName = '-';
+      for (let i = 0; i < allProducts.length; i++) {
+        if (allProducts[i].id === leastId) {
+          leastName = allProducts[i].name;
+          break;
+        }
+      }
+      this.leastSoldName = leastName;
+    } else {
+      this.leastSoldName = 'Belum ada data';
+    }
+  }
+
+  setOpen(isOpen: boolean) {
+    this.isAlertOpen = isOpen;
   }
 }

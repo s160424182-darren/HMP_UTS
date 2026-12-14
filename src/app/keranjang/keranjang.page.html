@@ -20,13 +20,13 @@
           <h2>{{ item.product.name }}</h2>
           <p>{{ item.quantity }} x Rp{{ item.product.sellPrice }}</p>
         </ion-label>
-                <div slot="end" class="ion-text-right">
-          <ion-note>Rp{{ item.quantity * item.product.sellPrice }}</ion-note>     
+        <div slot="end" class="ion-text-right">
+          <ion-note>Rp{{ item.quantity * item.product.sellPrice }}</ion-note>
           <br>
           <ion-buttons>
             <ion-button color="danger" (click)="decrease(i)">
               <ion-icon name="remove-circle-outline"></ion-icon>
-            </ion-button>    
+            </ion-button>
             <ion-note color="dark" style="margin: 0 5px; font-weight: bold;">
               {{ item.quantity }}
             </ion-note>
@@ -42,19 +42,53 @@
           <ion-icon slot="icon-only" name="trash"></ion-icon>
         </ion-item-option>
       </ion-item-options>
-
     </ion-item-sliding>
   </ion-list>
+
+  <!-- Data Pelanggan untuk Nested JSON Transaksi -->
+  <ion-card *ngIf="cartItems.length > 0">
+    <ion-card-header>
+      <ion-card-title>Data Pelanggan</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item>
+          <ion-input label="Nama Pelanggan" labelPlacement="stacked"
+            placeholder="Masukkan nama pelanggan" [(ngModel)]="customerName">
+          </ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="No. HP" labelPlacement="stacked" type="tel"
+            placeholder="08xxxxxxxxxx" [(ngModel)]="customerPhone">
+          </ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-textarea label="Alamat" labelPlacement="stacked"
+            placeholder="Masukkan alamat lengkap" [(ngModel)]="customerAddress">
+          </ion-textarea>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Indikator Loading -->
+  <ion-card *ngIf="isLoading" color="light">
+    <ion-card-content class="ion-text-center">
+      <p>Memproses transaksi ke server...</p>
+    </ion-card-content>
+  </ion-card>
 
   <ion-card *ngIf="cartItems.length > 0">
     <ion-card-content>
       <h2>Total Belanja: Rp{{ total }}</h2>
-      <ion-button expand="block" color="success" (click)="checkout()" class="ion-margin-top">
-        Konfirmasi Transaksi
+      <ion-button expand="block" color="success" (click)="checkout()"
+        [disabled]="isLoading" class="ion-margin-top">
+        {{ isLoading ? 'Memproses...' : 'Konfirmasi Transaksi' }}
       </ion-button>
     </ion-card-content>
   </ion-card>
 
-  <ion-alert [isOpen]="isAlertOpen" header="Informasi" [message]="alertMessage" [buttons]="['OK']"
-    (didDismiss)="setOpen(false)"></ion-alert>
+  <ion-alert [isOpen]="isAlertOpen" [header]="alertHeader" [message]="alertMessage"
+    [buttons]="['OK']" (didDismiss)="setOpen(false)">
+  </ion-alert>
 </ion-content>

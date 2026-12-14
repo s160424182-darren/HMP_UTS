@@ -13,6 +13,21 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <!-- Loading Indicator -->
+  <ion-card *ngIf="isLoading" color="light">
+    <ion-card-content class="ion-text-center">
+      <p>Memuat ringkasan dashboard...</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Pesan Error Inline -->
+  <ion-card *ngIf="errorMessage && !isLoading" color="danger">
+    <ion-card-content>
+      <p>{{ errorMessage }}</p>
+      <ion-button size="small" color="light" (click)="loadData()">Muat Ulang</ion-button>
+    </ion-card-content>
+  </ion-card>
+
   <ion-card>
     <ion-card-header>
       <ion-card-subtitle>Ringkasan Hari Ini</ion-card-subtitle>
@@ -42,4 +57,18 @@
       <h2 class="ion-text-center">{{ bestSellerName }}</h2>
     </ion-card-content>
   </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Statistik</ion-card-subtitle>
+      <ion-card-title>Produk Kurang Laris</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <h2 class="ion-text-center">{{ leastSoldName }}</h2>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-alert [isOpen]="isAlertOpen" header="Error" [message]="errorMessage"
+    [buttons]="['OK']" (didDismiss)="setOpen(false)">
+  </ion-alert>
 </ion-content>
