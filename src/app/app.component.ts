@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
 @Component({
   selector: 'app-root',
@@ -9,10 +10,13 @@ import { Router } from '@angular/router';
 })
 export class AppComponent {
   constructor(private router: Router) {
-    // Terapkan Dark Mode tersimpan dari localStorage saat aplikasi dibuka
+    
+    defineCustomElements(window);
     const isDark = localStorage.getItem('simobile_dark_mode') === 'true';
     document.documentElement.classList.toggle('ion-palette-dark', isDark);
     document.body.classList.toggle('dark', isDark);
+
+    
   }
 
   navigate(path: string) {

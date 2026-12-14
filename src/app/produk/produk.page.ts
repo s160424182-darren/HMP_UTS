@@ -1,9 +1,11 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { CartService } from '../services/cart.service';
+import { ProductCacheService } from '../services/product-cache';
 import { Router } from '@angular/router';
 import { AnimationController } from '@ionic/angular';
 import { Product } from '../models/simobile.model';
+
 
 @Component({
   selector: 'app-produk',
@@ -18,16 +20,40 @@ export class ProdukPage implements OnInit {
   alertMessage = '';
   isLoading: boolean = false;
   errorMessage: string = '';
+  isOffline: boolean = false;
+  isFromCache: boolean = false;
+
+  localProducts: Product[] = [];
+
+  private onlineHandler = () => {
+    this.isOffline = false;
+    this.isFromCache = false;
+    this.loadData();
+    this.cdr.markForCheck();
+  };
+
+  private offlineHandler = () => {
+    this.isOffline = true;
+    this.cdr.markForCheck();
+  };
 
   constructor(
     private productService: ProductService,
     private cartService: CartService,
+    private cacheService: ProductCacheService,
     private router: Router,
     private animationCtrl: AnimationController,
     private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
+    this.isOffline = !navigator.onLine;
+    window.addEventListener('online', this.onlineHandler);
+    window.addEventListener('offline', this.offlineHandler);
+    this.loadData();
+  }
+
+  ionViewWillEnter() {
     this.loadData();
   }
 
@@ -57,29 +83,32 @@ export class ProdukPage implements OnInit {
     animation.play();
   }
 
-  localProducts: Product[] = [];
-
-  ionViewWillEnter() {
-    this.loadData();
-  }
-
-  loadData() {
+  async loadData() {
     this.isLoading = true;
     this.errorMessage = '';
     this.cdr.markForCheck();
 
     this.productService.getProducts().subscribe({
-      next: (data: Product[]) => {
+      next: async (data: Product[]) => {
         this.localProducts = data;
+        this.isFromCache = false;
         this.isLoading = false;
+        await this.cacheService.saveProducts(data);
         this.cdr.markForCheck();
       },
-      error: () => {
+      error: async () => {
+        const cached = await this.cacheService.getCachedProducts();
         this.isLoading = false;
-        this.errorMessage = 'Gagal memuat daftar produk dari server.';
-        this.alertHeader = 'Error';
-        this.alertMessage = this.errorMessage;
-        this.isAlertOpen = true;
+        if (cached.length > 0) {
+          this.localProducts = cached;
+          this.isFromCache = true;
+          this.errorMessage = '';
+        } else {
+          this.errorMessage = 'Gagal memuat daftar produk dari server.';
+          this.alertHeader = 'Error';
+          this.alertMessage = this.errorMessage;
+          this.isAlertOpen = true;
+        }
         this.cdr.markForCheck();
       }
     });
