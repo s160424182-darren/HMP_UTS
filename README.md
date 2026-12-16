@@ -1,85 +1,112 @@
 # SI MOBILE (Sistem Informasi Penjualan Mobile)
 
-SI MOBILE adalah aplikasi kasir dan manajemen inventaris berbasis **Ionic-Angular** dan **Progressive Web App (PWA)** untuk mengelola data produk, keranjang belanja, riwayat transaksi, dan lokasi cabang toko secara interaktif.
+SI MOBILE adalah aplikasi berbasis Ionic-Angular (PWA) yang dibuat untuk mengelola data produk, keranjang belanja, riwayat transaksi, dan lokasi cabang toko secara interaktif. Aplikasi ini dibuat dengan struktur navigasi Side Menu dan Tabs.
 
-## 1. Link Aplikasi & Server
 - **URL PWA:** https://pwa160424182.ubaya.fun
 - **Backend API Base URL:** https://ubaya.fun/hybrid/160424182/
 
-## 2. Cara Instalasi & Menjalankan Frontend
-Pastikan sudah menginstall [Node.js](https://nodejs.org/) dan [Ionic CLI](https://ionicframework.com/docs/intro/cli).
+##  Cara Instalasi
 
-1. Clone repository dan masuk ke folder proyek:
+Pastikan telah menginstall [Node.js](https://nodejs.org/) dan [Ionic CLI](https://ionicframework.com/docs/intro/cli) di perangkat Anda.
+
+1. **Clone repositori** ini atau ekstrak folder proyek ke komputer Anda.
+2. Buka Terminal atau Command Prompt, lalu arahkan ke dalam direktori proyek:
    ```bash
-   git clone https://github.com/s160424182-darren/HMP_UTS.git
-   cd HMP_UTS
+   cd SIMOBILE
    ```
-2. Install seluruh dependency yang dibutuhkan:
+3. Install Dependency yang dibutuhkan:
    ```bash
    npm install --force
    ```
-3. Jalankan aplikasi di browser secara lokal:
-   ```bash
-   ionic serve
-   ```
-4. Untuk build production PWA (output masuk ke folder `www/`):
-   ```bash
-   ionic build --prod
-   ```
 
-## 3. Cara Menjalankan & Konfigurasi Backend / Web Service
-Backend menggunakan **PHP + MySQL** (mysqli prepared statements) yang di-host di `https://ubaya.fun/hybrid/160424182/`.
+##  Cara Menjalankan Aplikasi
 
-1. **Setup Database MySQL (`hybrid_160424182`):**
+Setelah proses instalasi selesai, Anda dapat menjalankan aplikasi secara lokal di browser dengan perintah berikut:
+1.  ```bash
+    ionic serve
+    ```
+2. Untuk build production PWA (hasil di folder `www/`):
+    ```bash
+    ionic build --prod
+    ```
+
+##  Cara Menjalankan & Konfigurasi Backend (Web Service)
+
+Aplikasi ini terhubung ke backend **PHP + MySQL** yang di-host pada `https://ubaya.fun/hybrid/160424182/`.
+
+1. **Setup Database MySQL:**
    - Buka phpMyAdmin dan pilih database `hybrid_160424182`.
-   - Jalankan atau import file `backend/simobile.sql` untuk membuat tabel `products`, `transactions`, `transaction_items` beserta data awal produk.
+   - Import atau jalankan isi file `backend/simobile.sql` untuk membuat tabel `products`, `transactions`, `transaction_items` serta data awal produk.
    - Kredensial database di file PHP:
      - Host: `localhost`
      - Username / Database: `hybrid_160424182`
      - Password: `ubaya`
-2. **Upload File PHP (`backend/*.php`):**
+2. **Upload File Web Service (`backend/*.php`):**
    - Upload seluruh file PHP dari folder `backend/` ke direktori server `hybrid/160424182/`:
-     - `get_products.php` — mengambil seluruh daftar produk
-     - `get_product_detail.php` — mengambil detail 1 produk berdasarkan `id`
-     - `add_product.php` — menambahkan produk baru ke database
-     - `update_product.php` — mengubah data produk
-     - `delete_product.php` — menghapus produk
-     - `get_transactions.php` — mengambil riwayat transaksi dalam format **Nested JSON** (`customer` + `items[]`)
-     - `add_transaction.php` — menyimpan transaksi baru, detail item, dan mengurangi stok produk
-     - `upload_image.php` — menyimpan foto produk Base64 dari kamera ke folder `images/`
+     - `get_products.php` (ambil daftar produk)
+     - `get_product_detail.php` (ambil detail 1 produk berdasarkan `id`)
+     - `add_product.php` (tambah produk baru)
+     - `update_product.php` (ubah data produk)
+     - `delete_product.php` (hapus produk)
+     - `get_transactions.php` (ambil riwayat transaksi dalam format Nested JSON)
+     - `add_transaction.php` (simpan transaksi baru, item transaksi, dan kurangi stok produk)
+     - `upload_image.php` (simpan foto kamera Base64 ke folder `images/`)
    - Pastikan folder `images/` pada server memiliki hak akses tulis (`chmod 777 images/`).
-3. **Konfigurasi Base URL di Frontend:**
+3. **Konfigurasi Endpoint di Frontend:**
    - `src/app/services/product.service.ts` (`baseUrl`)
    - `src/app/services/transaction.service.ts` (`baseUrl`)
-   - `src/app/produk-form/produk-form.page.ts` (`uploadImageIfNeeded`)
+   - `src/app/produk-form/produk-form.page.ts` (URL folder `images/` saat upload kamera)
+4. **Pengujian PWA & Mode Offline:**
+   - Buka `https://pwa160424182.ubaya.fun`, install ke Home Screen, lalu buka halaman **Produk** saat online agar data tersimpan di IndexedDB.
+   - Matikan koneksi internet: halaman **Produk** tetap menampilkan cache terakhir dari IndexedDB, **Keranjang** dan **Tema** tetap tersimpan di Local Storage, dan halaman fallback `/offline` tersedia saat koneksi terputus total. Nyalakan kembali internet untuk sinkronisasi otomatis.
 
-## 4. Cara Menguji PWA & Mode Offline
-1. Buka `https://pwa160424182.ubaya.fun` di browser Chrome/Android, lalu pilih **Install App / Add to Home Screen** untuk memasang aplikasi beserta icon dan splash screen.
-2. Buka halaman **Produk** saat online terlebih dahulu agar data tersimpan ke **IndexedDB (Dexie)**.
-3. Matikan koneksi internet (atau aktifkan mode **Offline** di Chrome DevTools -> Network):
-   - Buka ulang PWA yang terinstall → aplikasi tetap terbuka tanpa error browser.
-   - Halaman **Produk** tetap menampilkan data produk terakhir dari cache IndexedDB beserta banner Mode Offline.
-   - Halaman **Keranjang** dan **Mode Gelap** tetap tersimpan menggunakan **Local Storage**.
-   - Menu yang membutuhkan internet akan mengarahkan ke halaman fallback `/offline`.
-4. Nyalakan kembali koneksi internet → halaman **Produk** otomatis melakukan sinkronisasi ulang ke server.
+#  Daftar Fitur yang Berhasil Diimplementasikan
 
-## 5. Daftar Fitur yang Berhasil Diimplementasikan
+Aplikasi ini mencakup seluruh fitur operasional sistem manajemen toko yang terhubung ke REST API dan mendukung mode offline (IndexedDB & PWA).
 
-### Fitur Operasional Toko (UTS)
-1. **Dashboard Interaktif:** Ringkasan total produk, total transaksi hari ini, produk terlaris, dan produk kurang laris.
-2. **Manajemen Produk (CRUD):** Katalog produk, pencarian, detail produk, tambah, edit, dan hapus produk.
-3. **Sistem Keranjang Belanja:** Tambah ke keranjang, atur kuantitas (`+`/`-`), hapus item dengan sliding, kalkulasi total otomatis, dan validasi stok.
-4. **Checkout & Transaksi:** Mengurangi stok produk di database, menyimpan transaksi + data pelanggan, mengosongkan keranjang, dan menampilkan alert konfirmasi.
-5. **Riwayat Transaksi:** Menampilkan seluruh transaksi beserta detail pelanggan dan rincian barang menggunakan accordion.
-6. **Pengaturan & Profil:** Pengaturan Dark Mode, halaman Profil, dan halaman Tentang Aplikasi.
-7. **Navigasi:** Side Menu dan Bottom Tabs.
-
-### Fitur Lanjutan (UAS)
-1. **Integrasi Web Service (REST API):** Seluruh data produk dan transaksi diambil dari backend PHP/MySQL melalui `HttpClient` dengan indikator loading dan pesan error yang jelas.
-2. **Penanganan Nested JSON:** Endpoint `get_transactions.php` mengembalikan transaksi dengan objek `customer` dan array `items` yang dipetakan dengan interface TypeScript di `src/app/models/simobile.model.ts`.
-3. **CRUD Produk via API:** Tambah, ubah, dan hapus produk tersimpan permanen di database server.
-4. **Local Storage:** Menyimpan isi keranjang yang belum checkout (`simobile_cart`) dan preferensi tema gelap/terang (`simobile_dark_mode`).
-5. **Camera Handling:** Mengambil dan mengunggah foto produk menggunakan `@capacitor/camera` + `@ionic/pwa-elements` dengan penanganan jika izin kamera ditolak.
-6. **IndexedDB untuk Mode Offline:** Menyimpan cache katalog produk menggunakan `Dexie.js` (`ProductCacheService`) dan melakukan sinkronisasi otomatis saat koneksi internet kembali tersedia.
-7. **Konversi ke PWA:** Dilengkapi `manifest.webmanifest`, icon aplikasi, Service Worker (`ngsw-worker.js`), splash screen, dan halaman fallback `/offline`.
-8. **Peta Cabang dengan Leaflet:** Halaman `/lokasi` menampilkan 3 lokasi cabang toko beserta marker interaktif dan popup info (nama, alamat, jam operasional) menggunakan `Leaflet` dan `Geolocation`.
+## 1. Dashboard Interaktif
+-  Menampilkan ringkasan data toko secara real-time dari server.
+-  Menghitung total produk yang terdaftar.
+-  Menghitung total transaksi yang terjadi pada hari ini.
+-  Menampilkan nama produk dengan penjualan terbanyak (Best Seller) dan penjualan paling sedikit (Produk Kurang Laris).
+## 2. Manajemen Produk (CRUD)
+-  Katalog Produk: Menampilkan daftar seluruh produk dengan gambar thumbnail, nama, kategori, harga, dan sisa stok.
+-  Detail Produk: Menampilkan informasi spesifik produk yang diklik serta tombol edit dan hapus.
+-  Tambah Produk: Form input untuk menambahkan produk baru ke dalam katalog via API.
+-  Edit Produk: Memperbarui data produk yang sudah ada (harga, stok, nama, gambar) dan menyimpannya kembali ke server via API.
+## 3. Sistem Keranjang Belanja (Cart)
+-  Memasukkan produk dari katalog ke dalam keranjang belanja.
+-  Tombol action untuk mengatur jumlah barang (`+`/`-`) dan menghapus barang dari keranjang belanja.
+-  Kalkulasi total harga belanjaan secara otomatis.
+-  Menampilkan alert peringatan apabila stok produk tidak mencukupi permintaan.
+## 4. Checkout & Transaksi
+-  Input data pelanggan (Nama, No. HP, Alamat) sebelum konfirmasi transaksi.
+-  Tombol Konfirmasi Transaksi yang secara otomatis:
+-  Mengurangi stok asli dari produk yang dibeli di database server.
+-  Menyimpan data transaksi beserta data pelanggan dan item ke server melalui API.
+-  Mengosongkan keranjang belanja.
+-  Menampilkan Alert Box bahwa transaksi berhasil.
+## 5. Riwayat Transaksi (History)
+-  Menampilkan seluruh daftar riwayat transaksi dari server.
+-  Dilengkapi dengan tanggal transaksi, total pembayaran, data pelanggan, dan rincian kuantitas produk yang dibeli.
+## 6. Fitur Tambahan (Settings & Profile)
+-  Pengaturan Dark Mode: Pilihan tema Mode Terang / Mode Gelap yang tersimpan di Local Storage.
+-  Profil Pengguna.
+-  Halaman Tentang: Menampilkan informasi mengenai aplikasi ini.
+## 7. Navigasi Lanjutan
+- Side Menu: Akses cepat ke halaman Dashboard, Produk, Transaksi, Lokasi Cabang, Profil, Pengaturan, dan Tentang Aplikasi.
+- Bottom Tabs: Navigasi bawah untuk Dashboard, Produk, Transaksi, dan Profil.
+## 8. Integrasi Web Service & CRUD API
+- Seluruh data produk dan transaksi diambil dan disimpan ke backend PHP/MySQL melalui `HttpClient` dan `URLSearchParams` dengan indikator loading dan pesan error yang jelas di setiap pemanggilan API.
+## 9. Penanganan Nested JSON
+- Endpoint `get_transactions.php` mengembalikan struktur JSON bersarang (objek `customer` dan array `items` di dalam setiap transaksi) yang dipetakan menggunakan interface TypeScript di `src/app/models/simobile.model.ts`.
+## 10. Local Storage
+- Menyimpan preferensi tema gelap/terang (`simobile_theme`) dan isi keranjang yang belum checkout (`simobile_cart`) agar tidak hilang saat aplikasi ditutup.
+## 11. Camera Handling
+- Mengambil foto produk langsung dari kamera perangkat menggunakan `@capacitor/camera` + `@ionic/pwa-elements` dan mengunggahnya ke server (`upload_image.php`), dilengkapi penanganan jika izin kamera ditolak.
+## 12. IndexedDB untuk Mode Offline
+- Menyimpan cache data katalog produk menggunakan `Dexie.js` (`ProductCacheService`) agar daftar produk tetap dapat dilihat saat offline, serta melakukan sinkronisasi otomatis berkala saat koneksi internet kembali tersedia.
+## 13. Progressive Web App (PWA)
+- Dapat di-install ke home screen menggunakan `@angular/pwa` (`manifest.webmanifest`, icon aplikasi, splash screen, dan service worker `ngsw-worker.js`) serta menyediakan halaman fallback `/offline`.
+## 14. Peta Cabang dengan Leaflet
+- Halaman `/lokasi` menampilkan 3 lokasi cabang toko Bu Marni menggunakan `Leaflet` dan `Geolocation`; setiap marker dapat diklik untuk menampilkan popup informasi cabang (nama, alamat, jam operasional).
