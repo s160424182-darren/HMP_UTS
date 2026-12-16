@@ -1,6 +1,7 @@
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
+import { ThemeService } from './services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -13,17 +14,10 @@ export class AppComponent {
 
   constructor(
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    public themeService: ThemeService
   ) {
     defineCustomElements(window);
-
-    const isDark = localStorage.getItem('simobile_dark_mode') === 'true';
-    document.documentElement.classList.toggle('ion-palette-dark', isDark);
-    document.body.classList.toggle('dark', isDark);
-
-    if (!navigator.onLine) {
-      this.router.navigate(['/offline']);
-    }
 
     setTimeout(() => {
       this.showSplash = false;
@@ -32,10 +26,6 @@ export class AppComponent {
   }
 
   navigate(path: string) {
-    if (!navigator.onLine && (path === '/lokasi' || path === '/transaksi' || path === '/dashboard')) {
-      this.router.navigate(['/offline']);
-      return;
-    }
     this.router.navigate([path]);
   }
 }

@@ -14,38 +14,32 @@
   </div>
 
   <ion-list *ngIf="cartItems.length > 0">
-    <ion-item-sliding *ngFor="let item of cartItems; let i = index">
-      <ion-item>
-        <ion-label>
-          <h2>{{ item.product.name }}</h2>
-          <p>{{ item.quantity }} x Rp{{ item.product.sellPrice }}</p>
-        </ion-label>
-        <div slot="end" class="ion-text-right">
-          <ion-note>Rp{{ item.quantity * item.product.sellPrice }}</ion-note>
-          <br>
-          <ion-buttons>
-            <ion-button color="danger" (click)="decrease(i)">
-              <ion-icon name="remove-circle-outline"></ion-icon>
-            </ion-button>
-            <ion-note color="dark" style="margin: 0 5px; font-weight: bold;">
-              {{ item.quantity }}
-            </ion-note>
-            <ion-button color="success" (click)="increase(i)">
-              <ion-icon name="add-circle-outline"></ion-icon>
-            </ion-button>
-          </ion-buttons>
-        </div>
-      </ion-item>
-
-      <ion-item-options side="end">
-        <ion-item-option color="danger" (click)="removeItem(i)">
-          <ion-icon slot="icon-only" name="trash"></ion-icon>
-        </ion-item-option>
-      </ion-item-options>
-    </ion-item-sliding>
+    <ion-item *ngFor="let item of cartItems; let i = index">
+      <ion-label>
+        <h2>{{ item.product.name }}</h2>
+        <p>{{ item.quantity }} x Rp{{ item.product.sellPrice }}</p>
+      </ion-label>
+      <div slot="end" class="ion-text-right">
+        <ion-note>Rp{{ item.quantity * item.product.sellPrice }}</ion-note>
+        <br>
+        <ion-buttons>
+          <ion-button color="danger" (click)="decrease(i)">
+            <ion-icon name="remove-circle-outline"></ion-icon>
+          </ion-button>
+          <ion-note color="dark" style="margin: 0 5px; font-weight: bold;">
+            {{ item.quantity }}
+          </ion-note>
+          <ion-button color="success" (click)="increase(i)">
+            <ion-icon name="add-circle-outline"></ion-icon>
+          </ion-button>
+          <ion-button color="danger" (click)="removeItem(i)">
+            <ion-icon name="trash"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </div>
+    </ion-item>
   </ion-list>
 
-  <!-- Data Pelanggan untuk Nested JSON Transaksi -->
   <ion-card *ngIf="cartItems.length > 0">
     <ion-card-header>
       <ion-card-title>Data Pelanggan</ion-card-title>
@@ -71,7 +65,6 @@
     </ion-card-content>
   </ion-card>
 
-  <!-- Indikator Loading -->
   <ion-card *ngIf="isLoading" color="light">
     <ion-card-content class="ion-text-center">
       <p>Memproses transaksi ke server...</p>

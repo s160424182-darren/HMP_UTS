@@ -13,14 +13,12 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <!-- Loading Indicator -->
   <ion-card *ngIf="isLoading" color="light">
     <ion-card-content class="ion-text-center">
       <p>Memuat ringkasan dashboard...</p>
     </ion-card-content>
   </ion-card>
 
-  <!-- Pesan Error Inline -->
   <ion-card *ngIf="errorMessage && !isLoading" color="danger">
     <ion-card-content>
       <p>{{ errorMessage }}</p>

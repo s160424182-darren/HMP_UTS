@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ThemeService } from '../services/theme.service';
 
 @Component({
   selector: 'app-pengaturan',
@@ -7,25 +8,27 @@ import { Component, OnInit } from '@angular/core';
   standalone: false,
 })
 export class PengaturanPage implements OnInit {
-  isDarkMode = false;
-  private themeKey = 'simobile_dark_mode';
+  themeMode: string = 'light';
+  isAlertOpen: boolean = false;
+  alertMessage: string = '';
 
-  constructor() { }
+  constructor(private themeService: ThemeService) { }
 
   ngOnInit() {
-    const savedTheme = localStorage.getItem(this.themeKey);
-    if (savedTheme !== null) {
-      this.isDarkMode = (savedTheme === 'true');
-    } else {
-      this.isDarkMode = document.body.classList.contains('dark');
-    }
+    this.themeMode = this.themeService.getTheme();
   }
 
-  toggleDarkMode(event: any) {
-    const isDark = event.detail.checked;
-    this.isDarkMode = isDark;
-    document.documentElement.classList.toggle('ion-palette-dark', isDark);
-    document.body.classList.toggle('dark', isDark);
-    localStorage.setItem(this.themeKey, isDark ? 'true' : 'false');
+  ionViewWillEnter() {
+    this.themeMode = this.themeService.getTheme();
+  }
+
+  saveTheme() {
+    this.themeService.setTheme(this.themeMode);
+    this.alertMessage = 'Tema berhasil disimpan ke Local Storage';
+    this.isAlertOpen = true;
+  }
+
+  setOpen(isOpen: boolean) {
+    this.isAlertOpen = isOpen;
   }
 }

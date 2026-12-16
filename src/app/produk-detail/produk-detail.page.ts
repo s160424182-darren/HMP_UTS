@@ -11,7 +11,7 @@ import { Product } from '../models/simobile.model';
   standalone: false,
 })
 export class ProdukDetailPage implements OnInit {
-  product: Product | undefined;
+  product: any;
   isLoading: boolean = false;
   errorMessage: string = '';
   isAlertOpen: boolean = false;
@@ -44,11 +44,6 @@ export class ProdukDetailPage implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
     this.cdr.markForCheck();
-
-    if (!navigator.onLine) {
-      await this.loadFromCache(id);
-      return;
-    }
 
     this.productService.getProductById(id).subscribe({
       next: (data: Product) => {

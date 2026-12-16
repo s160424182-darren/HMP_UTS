@@ -13,12 +13,10 @@
 </ion-header>
 
 <ion-content>
-  <!-- Loading Indicator -->
   <div *ngIf="isLoading" class="ion-padding ion-text-center">
     <p>Memuat data transaksi dari server...</p>
   </div>
 
-  <!-- Pesan Error Inline -->
   <ion-card *ngIf="errorMessage && !isLoading" color="danger">
     <ion-card-content>
       <p>{{ errorMessage }}</p>
@@ -36,12 +34,11 @@
         <ion-item slot="header" color="light">
           <ion-label>
             <h2>Trans ID: {{ tx.id }} - {{ tx.customer.name }}</h2>
-            <p>{{ tx.date | date:'short' }}</p>
+            <p>{{ tx.date }}</p>
           </ion-label>
           <ion-note slot="end" color="success">Rp{{ tx.total }}</ion-note>
         </ion-item>
         <div class="ion-padding" slot="content">
-          <!-- Nested Object: Data Pelanggan -->
           <ion-card>
             <ion-card-header>
               <ion-card-subtitle>Data Pelanggan</ion-card-subtitle>
@@ -53,7 +50,6 @@
             </ion-card-content>
           </ion-card>
 
-          <!-- Nested Array: Item Produk -->
           <ion-list>
             <ion-list-header>
               <ion-label>Rincian Produk</ion-label>

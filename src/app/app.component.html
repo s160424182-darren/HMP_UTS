@@ -1,4 +1,4 @@
-<ion-app>
+<ion-app [ngStyle]="themeService.getThemeStyle()">
   <div *ngIf="showSplash" class="splash-overlay">
     <img src="assets/icon/icon-192x192.png" alt="SIMOBILE Logo" class="splash-logo" />
     <h1>SIMOBILE</h1>
@@ -42,7 +42,6 @@
             <ion-label>Profil</ion-label>
           </ion-item>
         </ion-menu-toggle>
-        <ion-item-divider></ion-item-divider>
         <ion-menu-toggle>
           <ion-item (click)="navigate('/pengaturan')" button>
             <ion-icon name="settings" slot="start"></ion-icon>

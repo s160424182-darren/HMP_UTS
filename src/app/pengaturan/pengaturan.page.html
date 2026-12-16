@@ -9,10 +9,24 @@
 
 <ion-content class="ion-padding">
   <ion-list>
-    <ion-item>
-      <ion-icon slot="start" name="moon"></ion-icon>
-      <ion-label>Mode Gelap</ion-label>
-      <ion-toggle slot="end" [checked]="isDarkMode" (ionChange)="toggleDarkMode($event)"></ion-toggle>
-    </ion-item>
+    <ion-list-header>
+      <ion-label>Tema Aplikasi</ion-label>
+    </ion-list-header>
+    <ion-radio-group [(ngModel)]="themeMode">
+      <ion-item>
+        <ion-radio value="light" justify="start" labelPlacement="end">Mode Terang</ion-radio>
+      </ion-item>
+      <ion-item>
+        <ion-radio value="dark" justify="start" labelPlacement="end">Mode Gelap</ion-radio>
+      </ion-item>
+    </ion-radio-group>
   </ion-list>
+
+  <ion-button expand="block" color="primary" class="ion-margin-top" (click)="saveTheme()">
+    Simpan Tema
+  </ion-button>
+
+  <ion-alert [isOpen]="isAlertOpen" header="Informasi" [message]="alertMessage" [buttons]="['OK']"
+    (didDismiss)="setOpen(false)">
+  </ion-alert>
 </ion-content>

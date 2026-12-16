@@ -75,8 +75,7 @@ export class LokasiPage implements OnInit {
   }
 
   initializeMap(hasUserLocation: boolean) {
-    if (this.isInit && this.map) {
-      this.map.invalidateSize();
+    if (this.isInit) {
       return;
     }
 
@@ -91,8 +90,7 @@ export class LokasiPage implements OnInit {
     const branchIcon = L.icon({
       iconUrl: 'assets/icon/favicon.png',
       iconSize: [40, 40],
-      iconAnchor: [20, 40],
-      popupAnchor: [0, -35]
+      iconAnchor: [20, 40]
     });
 
     for (let i = 0; i < this.branches.length; i++) {

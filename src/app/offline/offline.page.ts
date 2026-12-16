@@ -17,10 +17,6 @@ export class OfflinePage implements OnInit {
   }
 
   retryConnection() {
-    if (navigator.onLine) {
-      this.router.navigate(['/dashboard']);
-    } else {
-      window.location.reload();
-    }
+    this.router.navigate(['/dashboard']);
   }
 }

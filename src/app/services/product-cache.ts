@@ -17,9 +17,14 @@ export class ProductCacheService extends Dexie {
   }
 
   async saveProducts(products: Product[]): Promise<void> {
-    await this.productsTable.clear();
+    await this.clearCache();
     for (let i = 0; i < products.length; i++) {
-      await this.productsTable.put(products[i]);
+      const existing = await this.productsTable.where('id').equals(products[i].id).first();
+      if (existing) {
+        await this.productsTable.update(products[i].id, products[i]);
+      } else {
+        await this.productsTable.add(products[i]);
+      }
     }
   }
 
@@ -27,11 +32,14 @@ export class ProductCacheService extends Dexie {
     return await this.productsTable.toArray();
   }
 
-  async getCachedProductById(id: string): Promise<Product | undefined> {
+  async getCachedProductById(id: string): Promise<any> {
     return await this.productsTable.get(id);
   }
 
   async clearCache(): Promise<void> {
-    await this.productsTable.clear();
+    const allItems = await this.productsTable.toArray();
+    for (let i = 0; i < allItems.length; i++) {
+      await this.productsTable.delete(allItems[i].id);
+    }
   }
 }

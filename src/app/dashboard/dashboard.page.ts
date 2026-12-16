@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { TransactionService } from '../services/transaction.service';
 import { AnimationController } from '@ionic/angular';
+import { Router } from '@angular/router';
 import { Product, Transaction } from '../models/simobile.model';
 
 @Component({
@@ -24,6 +25,7 @@ export class DashboardPage implements OnInit {
     private productService: ProductService,
     private transactionService: TransactionService,
     private animationCtrl: AnimationController,
+    private router: Router,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -86,15 +88,13 @@ export class DashboardPage implements OnInit {
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = 'Gagal mengambil data produk dari server.';
-        this.isAlertOpen = true;
         this.cdr.markForCheck();
+        this.router.navigate(['/offline']);
       }
     });
   }
 
   private calculateTransactionStats(allProducts: Product[], transactions: Transaction[]) {
-    // 1. Hitung transaksi hari ini (tx.date dari PHP berupa string)
     const today = new Date();
     let countToday = 0;
     for (let i = 0; i < transactions.length; i++) {
@@ -107,9 +107,8 @@ export class DashboardPage implements OnInit {
     }
     this.totalTransactionsToday = countToday;
 
-    // 2. Jumlahkan quantity per produk dari Nested JSON items
     let maxQty = 0;
-    let bestId: string | null = null;
+    let bestId: any = null;
     let productIds: string[] = [];
     let productQtys: number[] = [];
 
@@ -124,15 +123,14 @@ export class DashboardPage implements OnInit {
           }
         }
         if (foundIndex > -1) {
-          productQtys[foundIndex] += Number(item.quantity);
+          productQtys[foundIndex] += item.quantity;
         } else {
           productIds.push(item.product_id);
-          productQtys.push(Number(item.quantity));
+          productQtys.push(item.quantity);
         }
       }
     }
 
-    // 3. Produk terlaris
     for (let i = 0; i < productIds.length; i++) {
       if (productQtys[i] > maxQty) {
         maxQty = productQtys[i];
@@ -153,9 +151,8 @@ export class DashboardPage implements OnInit {
       this.bestSellerName = 'Belum ada data';
     }
 
-    // 4. Produk kurang laris (qty terjual paling sedikit, termasuk yang 0)
     let minQty = Infinity;
-    let leastId: string | null = null;
+    let leastId: any = null;
     if (allProducts.length > 0) {
       for (let i = 0; i < allProducts.length; i++) {
         const pId = allProducts[i].id;

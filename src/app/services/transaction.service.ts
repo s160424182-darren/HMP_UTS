@@ -7,17 +7,14 @@ import { Customer, Transaction } from '../models/simobile.model';
   providedIn: 'root'
 })
 export class TransactionService {
-  // Sama dengan baseUrl di ProductService (Person 1)
   private baseUrl = 'https://ubaya.fun/hybrid/160424182/';
 
   constructor(private http: HttpClient) {}
 
-  // Mengambil daftar transaksi beserta Nested JSON (customer & items)
   getTransactions(): Observable<Transaction[]> {
     return this.http.get<Transaction[]>(this.baseUrl + 'get_transactions.php');
   }
 
-  // Mengirim transaksi baru + data pelanggan + array item ke server
   addTransaction(customer: Customer, items: any[], total: number): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/x-www-form-urlencoded'

@@ -60,14 +60,33 @@
     </ion-note>
 
     <ion-item>
-      <ion-input type="url" label="Link Gambar (URL)" labelPlacement="stacked"
-        placeholder="https://example.com/gambar.jpg" [(ngModel)]="new_image">
-      </ion-input>
+      <ion-radio-group [(ngModel)]="imageType">
+        <ion-radio value="URL" justify="start" labelPlacement="end">URL</ion-radio>
+        <ion-radio value="Camera" justify="start" labelPlacement="end">Camera</ion-radio>
+      </ion-radio-group>
     </ion-item>
 
-    <div *ngIf="new_image" class="ion-text-center ion-margin-top">
-      <p>Preview:</p>
-      <img [src]="new_image" alt="preview" style="max-width: 200px;">
+    <div *ngIf="imageType === 'URL'">
+      <ion-item>
+        <ion-input type="url" label="Link Gambar (URL)" labelPlacement="stacked"
+          placeholder="https://example.com/gambar.jpg" [(ngModel)]="new_image">
+        </ion-input>
+      </ion-item>
+      <div *ngIf="new_image" class="ion-text-center ion-margin-top">
+        <p>Preview:</p>
+        <ion-img [src]="new_image" style="max-width: 200px; margin: 0 auto;"></ion-img>
+      </div>
+    </div>
+
+    <div *ngIf="imageType === 'Camera'" class="ion-padding">
+      <ion-button expand="block" color="secondary" (click)="captureImage()" [disabled]="isLoading">
+        <ion-icon name="camera-outline" slot="start"></ion-icon>
+        Ambil Foto dari Kamera
+      </ion-button>
+      <div *ngIf="base64" class="ion-text-center ion-margin-top">
+        <p>Preview:</p>
+        <ion-img [src]="base64" style="max-width: 200px; margin: 0 auto;"></ion-img>
+      </div>
     </div>
 
   </ion-list>
@@ -79,11 +98,6 @@
   <ion-button *ngIf="editId" expand="block" color="danger" class="ion-margin-top" (click)="deleteProduct()"
     [disabled]="isLoading">
     HAPUS PRODUK
-  </ion-button>
-
-  <ion-button expand="block" color="secondary" class="ion-margin-top" (click)="takePhoto()" [disabled]="isLoading">
-    <ion-icon name="camera-outline" slot="start"></ion-icon>
-    Ambil Foto dari Kamera
   </ion-button>
 
   <ion-alert [isOpen]="showAlert" [header]="alertHeader" [message]="alertMessage" [buttons]="alertButtons"

@@ -16,7 +16,7 @@ export class ProductService {
   }
 
   getProductById(id: string): Observable<Product> {
-    return this.http.get<Product>(this.baseUrl + 'get_product_detail.php?id=' + encodeURIComponent(id));
+    return this.http.get<Product>(this.baseUrl + 'get_product_detail.php?id=' + id);
   }
 
   addProduct(product: any): Observable<any> {

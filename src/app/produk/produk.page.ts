@@ -1,10 +1,11 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { CartService } from '../services/cart.service';
 import { ProductCacheService } from '../services/product-cache';
 import { Router } from '@angular/router';
 import { AnimationController } from '@ionic/angular';
 import { Product } from '../models/simobile.model';
+import { interval, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-produk',
@@ -12,7 +13,7 @@ import { Product } from '../models/simobile.model';
   styleUrls: ['./produk.page.scss'],
   standalone: false,
 })
-export class ProdukPage implements OnInit, OnDestroy {
+export class ProdukPage implements OnInit {
   searchQuery: string = '';
   isAlertOpen = false;
   alertHeader = 'Informasi';
@@ -23,18 +24,7 @@ export class ProdukPage implements OnInit, OnDestroy {
   isFromCache: boolean = false;
 
   localProducts: Product[] = [];
-
-  private onlineHandler = () => {
-    this.isOffline = false;
-    this.isFromCache = false;
-    this.loadData();
-    this.cdr.markForCheck();
-  };
-
-  private offlineHandler = () => {
-    this.isOffline = true;
-    this.cdr.markForCheck();
-  };
+  timerSubscription: Subscription | undefined;
 
   constructor(
     private productService: ProductService,
@@ -46,20 +36,15 @@ export class ProdukPage implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit() {
-    this.isOffline = !navigator.onLine;
-    window.addEventListener('online', this.onlineHandler);
-    window.addEventListener('offline', this.offlineHandler);
     this.loadData();
-  }
-
-  ngOnDestroy() {
-    window.removeEventListener('online', this.onlineHandler);
-    window.removeEventListener('offline', this.offlineHandler);
   }
 
   ionViewWillEnter() {
-    this.isOffline = !navigator.onLine;
     this.loadData();
+  }
+
+  ionViewWillLeave() {
+    this.stopSyncTimer();
   }
 
   ionViewDidEnter() {
@@ -88,16 +73,27 @@ export class ProdukPage implements OnInit, OnDestroy {
     animation.play();
   }
 
+  startSyncTimer() {
+    if (!this.timerSubscription) {
+      this.timerSubscription = interval(5000).subscribe(() => {
+        this.loadData();
+      });
+    }
+  }
+
+  stopSyncTimer() {
+    if (this.timerSubscription) {
+      this.timerSubscription.unsubscribe();
+      this.timerSubscription = undefined;
+    }
+  }
+
   async loadData() {
-    this.isLoading = true;
+    if (!this.isOffline) {
+      this.isLoading = true;
+    }
     this.errorMessage = '';
     this.cdr.markForCheck();
-
-    if (!navigator.onLine) {
-      this.isOffline = true;
-      await this.loadFromCache();
-      return;
-    }
 
     this.productService.getProducts().subscribe({
       next: async (data: Product[]) => {
@@ -105,11 +101,14 @@ export class ProdukPage implements OnInit, OnDestroy {
         this.isOffline = false;
         this.isFromCache = false;
         this.isLoading = false;
+        this.stopSyncTimer();
         await this.cacheService.saveProducts(data);
         this.cdr.markForCheck();
       },
       error: async () => {
+        this.isOffline = true;
         await this.loadFromCache();
+        this.startSyncTimer();
       }
     });
   }

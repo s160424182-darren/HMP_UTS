@@ -23,7 +23,6 @@ export class TransaksiPage implements OnInit {
     this.loadData();
   }
 
-  // Pengganti ngDoCheck(): hanya jalan sekali tiap halaman akan tampil
   ionViewWillEnter() {
     this.loadData();
   }

@@ -11,7 +11,6 @@ export class CartService {
     this.loadCart();
   }
 
-  // Baca keranjang dari localStorage saat aplikasi dibuka
   private loadCart() {
     const saved = localStorage.getItem(this.storageKey);
     if (saved) {
@@ -25,7 +24,6 @@ export class CartService {
     }
   }
 
-  // Simpan keranjang ke localStorage setiap kali isinya berubah
   private saveCart() {
     localStorage.setItem(this.storageKey, JSON.stringify(this.cartItems));
   }
