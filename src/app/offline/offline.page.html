@@ -1,0 +1,24 @@
+<ion-header>
+  <ion-toolbar color="warning">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Mode Offline</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding ion-text-center">
+  <ion-icon name="cloud-offline-outline" style="font-size: 72px;" color="warning"></ion-icon>
+  <h2>Anda Sedang Offline</h2>
+  <p>
+    Koneksi internet tidak tersedia saat ini. Anda tetap dapat melihat daftar produk terakhir yang tersimpan di cache.
+  </p>
+
+  <ion-button expand="block" color="primary" (click)="goToProduk()" class="ion-margin-top">
+    Lihat Katalog Produk (Offline Cache)
+  </ion-button>
+
+  <ion-button expand="block" color="medium" fill="outline" (click)="retryConnection()" class="ion-margin-top">
+    Coba Hubungkan Ulang
+  </ion-button>
+</ion-content>

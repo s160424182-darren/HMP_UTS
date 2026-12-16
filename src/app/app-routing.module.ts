@@ -45,7 +45,7 @@ const routes: Routes = [
   },
   {
     path: 'keranjang',
-    loadChildren: () => import('./keranjang/keranjang.module').then( m => m.KeranjangPageModule)
+    loadChildren: () => import('./keranjang/keranjang.module').then(m => m.KeranjangPageModule)
   },
   {
     path: 'tabs',
@@ -55,7 +55,16 @@ const routes: Routes = [
       { path: 'transaksi', loadChildren: () => import('./transaksi/transaksi.module').then(m => m.TransaksiPageModule) },
       { path: 'profil', loadChildren: () => import('./profil/profil.module').then(m => m.ProfilPageModule) },
     ]
-  }
+  },
+  {
+    path: 'lokasi',
+    loadChildren: () => import('./lokasi/lokasi.module').then(m => m.LokasiPageModule)
+  },  {
+    path: 'offline',
+    loadChildren: () => import('./offline/offline.module').then( m => m.OfflinePageModule)
+  },
+
+
 ];
 
 @NgModule({

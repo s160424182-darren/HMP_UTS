@@ -1,4 +1,9 @@
 <ion-app>
+  <div *ngIf="showSplash" class="splash-overlay">
+    <img src="assets/icons/icon-192x192.png" alt="SIMOBILE Logo" class="splash-logo" />
+    <h1>SIMOBILE</h1>
+    <p>Sistem Informasi Penjualan Toko Bu Marni</p>
+  </div>
   <ion-menu auto-hide="true" contentId="main-content">
     <ion-header>
       <ion-toolbar color="primary">
@@ -23,6 +28,12 @@
           <ion-item (click)="navigate('/transaksi')" button>
             <ion-icon name="swap-horizontal" slot="start"></ion-icon>
             <ion-label>Transaksi</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+        <ion-menu-toggle>
+          <ion-item (click)="navigate('/lokasi')" button>
+            <ion-icon name="location" slot="start"></ion-icon>
+            <ion-label>Lokasi Cabang</ion-label>
           </ion-item>
         </ion-menu-toggle>
         <ion-menu-toggle>
