@@ -1,6 +1,7 @@
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: *");
+date_default_timezone_set("Asia/Jakarta");
 $servername = "localhost";
 $username = "hybrid_160424182";
 $password = "ubaya";
@@ -11,14 +12,34 @@ if ($conn->connect_error) {
   die("Connection failed: " . $conn->connect_error);
 }
 
+$date = date("Y-m-d H:i:s");
 $customer_name = $_POST['customer_name'];
 $customer_phone = $_POST['customer_phone'];
 $customer_address = $_POST['customer_address'];
 $total = (int)$_POST['total'];
 $items = json_decode($_POST['items'], true);
 
-$stmt = $conn->prepare("INSERT INTO transactions (customer_name, customer_phone, customer_address, total) VALUES (?, ?, ?, ?)");
-$stmt->bind_param("sssi", $customer_name, $customer_phone, $customer_address, $total);
+if (is_array($items)) {
+  $checkStmt = $conn->prepare("SELECT name, stock FROM products WHERE id=?");
+  foreach ($items as $item) {
+    $pId = (int)$item['product_id'];
+    $qty = (int)$item['quantity'];
+    $checkStmt->bind_param("i", $pId);
+    $checkStmt->execute();
+    $row = $checkStmt->get_result()->fetch_assoc();
+    if (!$row || (int)$row['stock'] < $qty) {
+      $nama = $row ? $row['name'] : $item['product_name'];
+      echo json_encode(["result" => "error", "message" => "Stok " . $nama . " tidak mencukupi"]);
+      $checkStmt->close();
+      $conn->close();
+      exit();
+    }
+  }
+  $checkStmt->close();
+}
+
+$stmt = $conn->prepare("INSERT INTO transactions (date, customer_name, customer_phone, customer_address, total) VALUES (?, ?, ?, ?, ?)");
+$stmt->bind_param("ssssi", $date, $customer_name, $customer_phone, $customer_address, $total);
 
 if ($stmt->execute()) {
   $txId = $conn->insert_id;

@@ -88,8 +88,14 @@ export class DashboardPage implements OnInit {
       },
       error: (err) => {
         this.isLoading = false;
-        this.cdr.markForCheck();
-        this.router.navigate(['/offline']);
+        if (err.status === 0) {
+          this.cdr.markForCheck();
+          this.router.navigate(['/offline']);
+        } else {
+          this.errorMessage = 'Gagal mengambil data produk dari server.';
+          this.isAlertOpen = true;
+          this.cdr.markForCheck();
+        }
       }
     });
   }

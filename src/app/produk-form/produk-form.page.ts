@@ -157,10 +157,10 @@ export class ProdukFormPage implements OnInit {
     if (this.imageType === 'Camera' && this.base64) {
       this.isLoading = true;
       this.cdr.markForCheck();
-      this.new_image = 'https://ubaya.fun/hybrid/160424182/images/' + this.new_name + '.png';
       this.productService.uploadImage(this.new_name, this.base64).subscribe({
         next: (res: any) => {
           if (res && res.result === 'success') {
+            this.new_image = 'https://ubaya.fun/hybrid/160424182/images/' + (res.filename ? res.filename : this.new_name + '.png');
             this.submitProduct();
           } else {
             this.isLoading = false;

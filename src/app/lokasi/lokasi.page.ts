@@ -44,6 +44,7 @@ export class LokasiPage implements OnInit {
   ngOnInit() { }
 
   ionViewDidEnter() {
+    this.initializeMap();
     this.getCoordinates();
   }
 
@@ -54,14 +55,13 @@ export class LokasiPage implements OnInit {
           this.lat = position.coords.latitude;
           this.lon = position.coords.longitude;
           this.locationError = '';
-          this.initializeMap(true);
+          this.addUserMarker();
           this.cdr.markForCheck();
         },
         (error) => {
           this.locationError = 'Izin lokasi tidak aktif. Peta diarahkan ke cabang utama.';
           this.lat = this.branches[0].lat;
           this.lon = this.branches[0].lon;
-          this.initializeMap(false);
           this.cdr.markForCheck();
         }
       );
@@ -69,12 +69,28 @@ export class LokasiPage implements OnInit {
       this.locationError = 'Geolocation tidak didukung browser ini.';
       this.lat = this.branches[0].lat;
       this.lon = this.branches[0].lon;
-      this.initializeMap(false);
       this.cdr.markForCheck();
     }
   }
 
-  initializeMap(hasUserLocation: boolean) {
+  getIcon() {
+    return L.icon({
+      iconUrl: 'assets/icon/icon-72x72.png',
+      iconSize: [40, 40],
+      iconAnchor: [20, 40]
+    });
+  }
+
+  addUserMarker() {
+    if (!this.map) {
+      return;
+    }
+    const userMarker = L.marker([this.lat, this.lon], { icon: this.getIcon() });
+    userMarker.addTo(this.map);
+    userMarker.bindPopup('<b>Lokasi Anda Saat Ini</b>');
+  }
+
+  initializeMap() {
     if (this.isInit) {
       return;
     }
@@ -87,11 +103,7 @@ export class LokasiPage implements OnInit {
     );
     tileLayer.addTo(this.map);
 
-    const branchIcon = L.icon({
-      iconUrl: 'assets/icon/favicon.png',
-      iconSize: [40, 40],
-      iconAnchor: [20, 40]
-    });
+    const branchIcon = this.getIcon();
 
     for (let i = 0; i < this.branches.length; i++) {
       const b = this.branches[i];
@@ -102,12 +114,6 @@ export class LokasiPage implements OnInit {
         'Alamat: ' + b.address + '<br>' +
         'Jam Operasional: ' + b.hours
       );
-    }
-
-    if (hasUserLocation) {
-      const userMarker = L.marker([this.lat, this.lon], { icon: branchIcon });
-      userMarker.addTo(this.map);
-      userMarker.bindPopup('<b>Lokasi Anda Saat Ini</b>');
     }
 
     this.isInit = true;

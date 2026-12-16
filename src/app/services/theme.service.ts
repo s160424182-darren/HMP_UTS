@@ -30,6 +30,8 @@ export class ThemeService {
         '--ion-color-secondary': '#d39e00',
         '--ion-background-color': '#121212',
         '--ion-text-color': '#ffffff',
+        '--ion-text-color-step-150': '#e0e0e0',
+        '--ion-text-color-step-450': '#a8a8a8',
         '--ion-item-background': '#1e1e1e',
         '--ion-card-background': '#1e1e1e',
         '--ion-tab-bar-background': '#1f1f1f',

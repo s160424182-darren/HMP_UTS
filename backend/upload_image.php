@@ -9,7 +9,8 @@ if (strpos($base64Image, ',') !== false) {
   list(, $base64Image) = explode(',', $base64Image);
 }
 $imageData = base64_decode($base64Image);
-$filename = $_POST['name'] . '.png';
+$safeName = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $_POST['name']);
+$filename = $safeName . '_' . time() . '.png';
 $savePath = 'images/';
 if (!file_exists($savePath)) {
   mkdir($savePath, 0777, true);
