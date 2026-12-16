@@ -27,6 +27,10 @@ export class ProductCacheService extends Dexie {
     return await this.productsTable.toArray();
   }
 
+  async getCachedProductById(id: string): Promise<Product | undefined> {
+    return await this.productsTable.get(id);
+  }
+
   async clearCache(): Promise<void> {
     await this.productsTable.clear();
   }

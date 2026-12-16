@@ -1,5 +1,6 @@
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
+import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
 @Component({
   selector: 'app-root',
@@ -14,9 +15,15 @@ export class AppComponent {
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {
+    defineCustomElements(window);
+
     const isDark = localStorage.getItem('simobile_dark_mode') === 'true';
     document.documentElement.classList.toggle('ion-palette-dark', isDark);
     document.body.classList.toggle('dark', isDark);
+
+    if (!navigator.onLine) {
+      this.router.navigate(['/offline']);
+    }
 
     setTimeout(() => {
       this.showSplash = false;

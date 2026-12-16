@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductService } from '../services/product.service';
+import { ProductCacheService } from '../services/product-cache';
 import { Product } from '../models/simobile.model';
 
 @Component({
@@ -21,6 +22,7 @@ export class ProdukDetailPage implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private productService: ProductService,
+    private cacheService: ProductCacheService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) { }
@@ -33,7 +35,7 @@ export class ProdukDetailPage implements OnInit {
     this.loadData();
   }
 
-  loadData() {
+  async loadData() {
     const id = this.route.snapshot.paramMap.get('id');
     if (id === null) {
       return;
@@ -43,22 +45,37 @@ export class ProdukDetailPage implements OnInit {
     this.errorMessage = '';
     this.cdr.markForCheck();
 
+    if (!navigator.onLine) {
+      await this.loadFromCache(id);
+      return;
+    }
+
     this.productService.getProductById(id).subscribe({
       next: (data: Product) => {
         this.product = data;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
-      error: () => {
-        this.isLoading = false;
-        this.errorMessage = 'Gagal memuat detail produk dari server.';
-        this.alertHeader = 'Error';
-        this.alertMessage = this.errorMessage;
-        this.shouldNavigateBack = false;
-        this.isAlertOpen = true;
-        this.cdr.markForCheck();
+      error: async () => {
+        await this.loadFromCache(id);
       }
     });
+  }
+
+  private async loadFromCache(id: string) {
+    const cachedProduct = await this.cacheService.getCachedProductById(id);
+    this.isLoading = false;
+    if (cachedProduct) {
+      this.product = cachedProduct;
+      this.errorMessage = '';
+    } else {
+      this.errorMessage = 'Gagal memuat detail produk dari server.';
+      this.alertHeader = 'Error';
+      this.alertMessage = this.errorMessage;
+      this.shouldNavigateBack = false;
+      this.isAlertOpen = true;
+    }
+    this.cdr.markForCheck();
   }
 
   goToEdit() {

@@ -223,7 +223,8 @@ export class ProdukFormPage implements OnInit {
       });
 
       if (image.base64String) {
-        this.new_image = 'data:image/' + image.format + ';base64,' + image.base64String;
+        const format = image.format ? image.format : 'png';
+        this.new_image = 'data:image/' + format + ';base64,' + image.base64String;
         this.cdr.markForCheck();
       }
     } catch (error) {
@@ -237,16 +238,28 @@ export class ProdukFormPage implements OnInit {
 
   private uploadImageIfNeeded(callback: () => void) {
     if (this.new_image && this.new_image.indexOf('data:image/') === 0) {
-      const base64Only = this.new_image.split(',')[1];
+      this.isLoading = true;
+      this.cdr.markForCheck();
       const fileName = 'produk_' + new Date().getTime();
-      this.productService.uploadImage(fileName, base64Only).subscribe({
+      this.productService.uploadImage(fileName, this.new_image).subscribe({
         next: (res: any) => {
           if (res && res.url) {
             this.new_image = res.url;
+            callback();
           } else if (res && res.result === 'success' && res.filename) {
-            this.new_image = 'https://ubaya.cloud/hybrid/160424182/images/' + res.filename;
+            this.new_image = 'https://ubaya.fun/hybrid/160424182/images/' + res.filename;
+            callback();
+          } else if (res && res.result === 'success') {
+            this.new_image = 'https://ubaya.fun/hybrid/160424182/images/' + fileName + '.png';
+            callback();
+          } else {
+            this.isLoading = false;
+            this.alertHeader = 'Error';
+            this.alertMessage = 'Gagal upload foto ke server.';
+            this.shouldNavigateBack = false;
+            this.showAlert = true;
+            this.cdr.markForCheck();
           }
-          callback();
         },
         error: () => {
           this.isLoading = false;
